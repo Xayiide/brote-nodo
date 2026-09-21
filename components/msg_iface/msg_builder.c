@@ -83,45 +83,57 @@ exit:
 	return st;
 }
 
-enum msg_st msg_build_sensor_config(struct msg_frame *frame,
-                                    struct sensor_group *sensors,
-                                    uint8_t num)
+enum msg_st msg_build_node_config(struct msg_frame *frame,
+                                  struct node_config *ncfg)
 {
 	enum msg_st st = MSG_OK;
 	size_t off = 0;
 	uint8_t i, j;
-	size_t  type_len;
+	size_t nodename_len, modelname_len;
 
-	if (frame == NULL) {
+	if (frame == NULL || ncfg == NULL) {
 		st = MSG_ERR_NULL_PARAM;
 		goto exit;
 	}
 
-	for (i = 0; i < num; i++) {
-		/* Empaquetar nombre */
-		type_len = strlen(sensors[i].type) + 1;
-		if (type_len > MSG_MAX_TYPENAME_LEN) {
-			st = MSG_ERR_TYPENAME_TOO_LONG;
+	/* Empaquetar información del nodo */
+	off += pack_be_16(frame->body, ncfg->node_id);
+	nodename_len = strlen(ncfg->node_name) + 1;
+	if (nodename_len > MSG_MAX_NODENAME_LEN) {
+		st = MSG_ERR_NODENAME_TOO_LONG;
+		goto exit;
+	}
+	memcpy(frame->body + off, ncfg->node_name, nodename_len);
+	off += nodename_len;
+
+	/* Empaquetar información de los sensores */
+
+	for (i = 0; i < ncfg->num_models; i++) {
+		/* Empaquetar nombre del modelo */
+		modelname_len = strlen(ncfg->models[i].name) + 1;
+		if (modelname_len > MSG_MAX_MODELNAME_LEN) {
+			st = MSG_ERR_MODELNAME_TOO_LONG;
 			goto exit;
 		}
-		memcpy(frame->body + off, sensors[i].type, type_len);
-		off += type_len;
+		memcpy(frame->body + off, ncfg->models[i].name, modelname_len);
+		off += modelname_len;
 
-		/* Empaquetar número */
-		off += pack_be_8(frame->body + off, sensors[i].count);
+		/* Empaquetar número de sensores de este modelo */
+		off += pack_be_8(frame->body + off, ncfg->models[i].count);
 
-		/* Para cada sensor, empaquetar id y periodo */
-		for (j = 0; j < sensors[i].count; j++) {
-			off += pack_be_16(frame->body + off, sensors[i].items[j].sensor_id);
-			off += pack_be_32(frame->body + off, sensors[i].items[j].period_ms);
+		for (j = 0; j < ncfg->models[i].count; j++) {
+			off += pack_be_16(frame->body + off,
+			                  ncfg->models[i].items[j].sensor_id);
+			off += pack_be_32(frame->body + off,
+			                  ncfg->models[i].items[j].period_ms);
 		}
 	}
 
-	frame->hdr.msg_id = MSG_TYPE_SENSOR_CONFIG;
-	frame->hdr.syn = 0;
-	frame->hdr.node_id = CONFIG_NODE_ID;
+	frame->hdr.msg_id   = MSG_TYPE_NODE_CONFIG;
+	frame->hdr.syn      = 0;
+	frame->hdr.node_id  = CONFIG_NODE_ID;
 	frame->hdr.body_len = off;
-	frame->hdr.version = 0;
+	frame->hdr.version  = 0;
 
 exit:
 	return st;

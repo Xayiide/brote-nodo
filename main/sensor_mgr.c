@@ -9,6 +9,7 @@
 #include <sdkconfig.h>
 
 #include "sensor_mgr.h"
+#include "node_cfg.h"
 #include "veml7700.h"
 #include "am2315c.h"
 #include "msg_types.h"
@@ -34,7 +35,6 @@ static struct snsmgr_cfg snsmgr = {
 static void snsmgr_task(void *p);
 static void process_veml7700_dev(const struct sensor_cfg *dev);
 static void process_am2315c_dev(const struct sensor_cfg *dev);
-static void build_and_send_sensor_config(void);
 
 void snsmgr_init(void)
 {
@@ -49,10 +49,49 @@ void snsmgr_init(void)
 	for (i = 0; i < AM2315C_COUNT; i++)
 		am2315c_add_dev(snsmgr.am23[i].addr, snsmgr.am23[i].period_ms);
 
-	build_and_send_sensor_config();
-
 	xTaskCreate(&snsmgr_task, "snsmgr_task", 4096, NULL, 1, NULL);
 }
+
+esp_err_t snsmgr_get_veml_items(struct sensor_cfg out[VEML7700_COUNT])
+{
+	esp_err_t error = ESP_OK;
+	uint8_t i;
+
+	if (out == NULL) {
+		error = ESP_ERR_INVALID_ARG;
+		goto exit;
+	}
+
+	for (i = 0; i < VEML7700_COUNT; i++) {
+		out[i].id        = snsmgr.veml[i].id;
+		out[i].addr      = snsmgr.veml[i].addr;
+		out[i].period_ms = snsmgr.veml[i].period_ms;
+	}
+
+exit:
+	return error;
+}
+
+esp_err_t snsmgr_get_am23_items(struct sensor_cfg out[AM2315C_COUNT])
+{
+	esp_err_t error = ESP_OK;
+	uint8_t i;
+
+	if (out == NULL) {
+		error = ESP_ERR_INVALID_ARG;
+		goto exit;
+	}
+
+	for (i = 0; i < AM2315C_COUNT; i++) {
+		out[i].id        = snsmgr.am23[i].id;
+		out[i].addr      = snsmgr.am23[i].addr;
+		out[i].period_ms = snsmgr.am23[i].period_ms;
+	}
+
+exit:
+	return error;
+}
+
 
 /* Funciones estáticas */
 
@@ -144,31 +183,4 @@ void process_am2315c_dev(const struct sensor_cfg *dev)
 	}
 }
 
-void build_and_send_sensor_config(void)
-{
-	struct sensor_data veml_sensors[VEML7700_COUNT];
-	struct sensor_data am23_sensors[AM2315C_COUNT];
-	struct sensor_group sensors[2];
-	uint8_t i;
 
-	_Static_assert(SENSOR_COUNT == VEML7700_COUNT + AM2315C_COUNT,
-	               "SENSOR_COUNT debe cuadrar con el numero de sensores");
-
-	sensors[0].type  = VEML7700_TYPENAME;
-	sensors[0].count = VEML7700_COUNT;
-	sensors[0].items = veml_sensors;
-	for (i = 0; i < VEML7700_COUNT; i++) {
-		sensors[0].items[i].period_ms = snsmgr.veml[i].period_ms;
-		sensors[0].items[i].sensor_id = snsmgr.veml[i].id;
-	}
-
-	sensors[1].type  = AM2315C_TYPENAME;
-	sensors[1].count = AM2315C_COUNT;
-	sensors[1].items = am23_sensors;
-	for (i = 0; i < AM2315C_COUNT; i++) {
-		sensors[1].items[i].period_ms = snsmgr.am23[i].period_ms;
-		sensors[1].items[i].sensor_id = snsmgr.am23[i].id;
-	}
-
-	msg_send_sensor_config(sensors, 2);
-}

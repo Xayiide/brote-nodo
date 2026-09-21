@@ -3,13 +3,15 @@
 
 #include <stdint.h> /* uint */
 
-#define MSG_MAX_TYPENAME_LEN 20
+#define MSG_MAX_NODENAME_LEN 20
+#define MSG_MAX_MODELNAME_LEN 20
 #define MSG_MAX_BODY_LEN 255
 #define MSG_MAX_FRAME_LEN (sizeof(struct msg_hdr) + MSG_MAX_BODY_LEN)
 
 enum msg_type {
 	MSG_TYPE_LIGHT_SAMPLE = 0,
 	MSG_TYPE_HUM_TEMP = 1,
+	MSG_TYPE_NODE_CONFIG = 64,
 	MSG_TYPE_SENSOR_CONFIG = 65,
 	MSG_TYPE_NODE_START = 128,
 };
@@ -20,7 +22,8 @@ enum msg_st {
 	MSG_ERR_NULL_PARAM,
 	MSG_ERR_CRC_MISMATCH,
 	MSG_ERR_UNKNOWN_TYPE,
-	MSG_ERR_TYPENAME_TOO_LONG,
+	MSG_ERR_NODENAME_TOO_LONG,
+	MSG_ERR_MODELNAME_TOO_LONG,
 };
 
 struct msg_hdr {
@@ -54,15 +57,22 @@ struct hum_temp_sample {
 };
 
 
-struct sensor_data {
+struct sensor_item {
 	uint16_t sensor_id;
 	uint32_t period_ms;
 };
 
-struct sensor_group {
-	const char         *type;
-	struct sensor_data *items;
+struct sensor_model {
+	const char         *name;
+	struct sensor_item *items;
 	uint8_t             count;
+};
+
+struct node_config {
+	uint16_t             node_id;
+	const char          *node_name;
+	struct sensor_model *models;
+	uint8_t              num_models;
 };
 
 #endif /* MSG_TYPES_H_ */

@@ -86,19 +86,19 @@ void set_static_ip(char *ip, char *gw, char *submask)
 		ESP_LOGE(TAG, "Error scanning ip: %s", ip);
 		goto exit;
 	}
-	IP4_ADDR(&ip_info.ip, 172, 20, 10, 200);
+	IP4_ADDR(&ip_info.ip, a, b, c, d);
 
 	if (sscanf(gw, ip_fmt, &a, &b, &c, &d) != 4) {
 		ESP_LOGE(TAG, "Error scanning gw: %s", gw);
 		goto exit;
 	}
-	IP4_ADDR(&ip_info.gw, 172, 20, 10, 1);
+	IP4_ADDR(&ip_info.gw, a, b, c, d);
 
-	if (sscanf(gw, ip_fmt, &a, &b, &c, &d) != 4) {
+	if (sscanf(submask, ip_fmt, &a, &b, &c, &d) != 4) {
 		ESP_LOGE(TAG, "Error scanning submask: %s", submask);
 		goto exit;
 	}
-	IP4_ADDR(&ip_info.netmask, 255, 255, 255, 0);
+	IP4_ADDR(&ip_info.netmask, a, b, c, d);
 
 	tcpip_adapter_set_ip_info(TCPIP_ADAPTER_IF_STA, &ip_info);
 

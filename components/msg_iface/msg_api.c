@@ -76,14 +76,14 @@ exit:
 	return st;
 }
 
-enum msg_st msg_send_sensor_config(struct sensor_group *sensors, uint8_t num)
+enum msg_st msg_send_node_config(struct node_config *ncfg)
 {
 	enum msg_st      st;
 	uint8_t          msg[MSG_MAX_FRAME_LEN];
 	struct msg_frame frame;
 	uint32_t         frame_len;
 
-	st = msg_build_sensor_config(&frame, sensors, num);
+	st = msg_build_node_config(&frame, ncfg);
 	if (st != MSG_OK)
 		goto exit;
 
@@ -98,3 +98,4 @@ enum msg_st msg_send_sensor_config(struct sensor_group *sensors, uint8_t num)
 exit:
 	return st;
 }
+
