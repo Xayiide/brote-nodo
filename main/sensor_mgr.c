@@ -153,7 +153,7 @@ void process_veml7700_dev(const struct sensor_cfg *dev)
 	if (error == ESP_OK) {
 		msg.sensor_id = dev->id;
 		msg_send_light_sample(&msg);
-		ESP_LOGD(TAG, "VEML7700: Muestra enviada");
+		//ESP_LOGD(TAG, "VEML7700: Muestra enviada");
 	} else {
 		ESP_LOGE(TAG, "VEML7700 0x%02X: %s",
 			dev->addr, esp_err_to_name(error));
@@ -176,7 +176,7 @@ void process_am2315c_dev(const struct sensor_cfg *dev)
 	if (error == ESP_OK) {
 		msg.sensor_id = dev->id;
 		msg_send_hum_temp(&msg);
-		ESP_LOGD(TAG, "AM2315C: Muestra enviada");
+		//ESP_LOGD(TAG, "AM2315C: Muestra enviada");
 	} else {
 		ESP_LOGE(TAG, "AM2315C 0x%02X: %s",
 			dev->addr, esp_err_to_name(error));

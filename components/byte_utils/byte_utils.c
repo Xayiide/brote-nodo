@@ -53,5 +53,27 @@ inline size_t pack_be_float(uint8_t *buf, float v)
 }
 
 
+inline size_t unpack_be_8(const uint8_t *buf, uint8_t *v)
+{
+	*v = (uint8_t) buf[0];
 
+	return sizeof(*v);
+}
+
+inline size_t unpack_be_16(const uint8_t *buf, uint16_t *v)
+{
+	*v = (uint16_t) ((buf[0] << 8) | buf[1]);
+
+	return sizeof(*v);
+}
+
+inline size_t unpack_be_32(const uint8_t *buf, uint32_t *v)
+{
+	uint32_t t;
+
+	memcpy(&t, buf, sizeof(t));
+	*v = bswap32(t);
+
+	return sizeof(*v);
+}
 

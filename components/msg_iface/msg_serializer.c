@@ -1,12 +1,12 @@
 #include <stdint.h> /* uint */
-#include <stddef.h> /* NULL */
+#include <stddef.h> /* NULL, size_t */
 #include <string.h> /* memcpy */
 
 #include "msg_serializer.h"
 #include "msg_types.h"
 #include "byte_utils.h"
 
-int32_t msg_serialize(struct msg_frame *frame, uint8_t *body, uint16_t len)
+int32_t msg_serialize(struct msg_frame *frame, uint8_t *body, size_t len)
 {
 	int32_t ret = -1;
 	size_t off = 0;

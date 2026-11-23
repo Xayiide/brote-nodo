@@ -1,6 +1,8 @@
 #include <stdio.h>  /* sscanf */
 #include <stdint.h> /* uint */
 #include <string.h> /* strncpy */
+#include <stdbool.h> /* bool */
+#include <errno.h> /* errno */
 
 #include <sys/socket.h> /* sockaddr_in, AF_INET, socket, sendto */
 #include <netinet/in.h> /* INET_ADDRSTRLEN */
@@ -35,6 +37,7 @@ static void init_data_dest(struct net_host *data, struct net_params *params);
 static void init_log_dest(struct net_host *log, struct net_params *params);
 static void init_listen(struct net_host *listen, struct net_params *params);
 
+/* TODO: Añadir código de error */
 void net_init(struct net_params *params)
 {
 	if (init_params_are_valid(params) == false) {
@@ -48,8 +51,6 @@ void net_init(struct net_params *params)
 	init_data_dest(&net.data, params);
 	init_log_dest(&net.log, params);
 	init_listen(&net.listen, params);
-
-	/* xTaskCreate ... */
 }
 
 void net_udp_send(const uint8_t *data, size_t len)
@@ -70,6 +71,29 @@ void net_log_send(const uint8_t *data, size_t len)
 	       0,
 	       (struct sockaddr *) &net.log.addr,
 	       sizeof(net.log.addr));
+}
+
+int net_listen_recv(uint8_t *data, size_t len)
+{
+	int ret;
+	int err;
+
+	socklen_t from_len = sizeof(net.listen.addr);
+
+	ret = recvfrom(net.listen.socket, data, len, 0,
+		(struct sockaddr *) &net.listen.addr, &from_len);
+	if (ret < 0) {
+		err = errno; /* Capturarlo antes de que cambie */
+		if (err != EAGAIN && err != EWOULDBLOCK) {
+			ESP_LOGE(TAG, "recvfrom: errno: %d", err);
+			ret = -1;
+		}
+		else {
+			ret = 0;
+		}
+	}
+
+	return ret;
 }
 
 /* Funciones estáticas */
@@ -108,11 +132,37 @@ exit:
 
 inline bool init_params_are_valid(struct net_params *params)
 {
-	return ((params->ip != NULL)
-	     && (params->dst_ip != NULL)
-	     && (params->data_port != 0)
-	     && (params->log_port != 0)
-	     && (params->listen_port != 0));
+	bool ret = true;
+
+	if (params->ip[0] == '\0') {
+		ret = false;
+		goto exit;
+	}
+
+	if (params->dst_ip[0] == '\0') {
+		ret = false;
+		goto exit;
+	}
+
+	if (params->gw[0] == '\0') {
+		ret = false;
+		goto exit;
+	}
+
+	if (params->submask[0] == '\0') {
+		ret = false;
+		goto exit;
+	}
+
+	if ((params->data_port == 0)
+		|| (params->log_port == 0)
+		|| (params->listen_port == 0)) {
+		ret = false;
+		goto exit;
+	}
+
+exit:
+	return ret;
 }
 
 void init_cfg(struct net_cfg *cfg, struct net_params *params)
@@ -139,27 +189,43 @@ static void init_data_dest(struct net_host *data, struct net_params *params)
 	data->socket               = socket(AF_INET, SOCK_DGRAM, 0);
 	if (data->socket < 0) {
 		/* TODO: manejar error */
+		ESP_LOGE(TAG, "Error creating data socket");
 	}
 }
 
 static void init_log_dest(struct net_host *log, struct net_params *params)
 {
 	log->addr.sin_family      = AF_INET;
-	log->addr.sin_port        = htons(params->data_port);
+	log->addr.sin_port        = htons(params->log_port);
 	log->addr.sin_addr.s_addr = inet_addr(params->dst_ip);
 	log->socket               = socket(AF_INET, SOCK_DGRAM, 0);
 	if (log->socket < 0) {
 		/* TODO: manejar error */
+		ESP_LOGE(TAG, "Error creating log socket");
 	}
 }
 
 static void init_listen(struct net_host *listen, struct net_params *params)
 {
+	struct timeval tv = {.tv_sec = 0, .tv_usec = 100000}; /* 100 ms */
+
 	listen->addr.sin_family      = AF_INET;
-	listen->addr.sin_port        = htons(params->data_port);
-	listen->addr.sin_addr.s_addr = inet_addr(params->dst_ip);
+	listen->addr.sin_port        = htons(params->listen_port);
+	listen->addr.sin_addr.s_addr = inet_addr(params->ip);
+
 	listen->socket               = socket(AF_INET, SOCK_DGRAM, 0);
 	if (listen->socket < 0) {
 		/* TODO: manejar error */
+		ESP_LOGE(TAG, "Error creating listening socket");
+	}
+
+	setsockopt(listen->socket, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+
+	if (bind(listen->socket, (struct sockaddr *) &listen->addr,
+			sizeof(listen->addr)) < 0) {
+		close(listen->socket);
+		listen->socket = -1;
+		/* TODO: devolver error */
+		ESP_LOGE(TAG, "Error binding on listening socket");
 	}
 }

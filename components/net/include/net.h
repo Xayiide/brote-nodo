@@ -18,5 +18,6 @@ struct net_params {
 void net_init(struct net_params *params);
 void net_udp_send(const uint8_t *data, size_t len);
 void net_log_send(const uint8_t *data, size_t len);
+int net_listen_recv(uint8_t *data, size_t len);
 
 #endif /* NET_H_ */

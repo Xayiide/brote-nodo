@@ -8,11 +8,22 @@
 #define MSG_MAX_BODY_LEN 255
 #define MSG_MAX_FRAME_LEN (sizeof(struct msg_hdr) + MSG_MAX_BODY_LEN)
 
+#define MSG_REGISTRATION_REQ_LEN 0
+#define MSG_CMD_CHANGE_PERIOD_LEN 4
+
+/*
+ *   0 - 31:  mensajería sensores
+ *  32 - 63:  reservado
+ *  64 - 95:  config
+ *  96 - 127: reservado
+ * 127 - 160: diagnosis
+ */
 enum msg_type {
 	MSG_TYPE_LIGHT_SAMPLE = 0,
 	MSG_TYPE_HUM_TEMP = 1,
 	MSG_TYPE_NODE_CONFIG = 64,
-	MSG_TYPE_SENSOR_CONFIG = 65,
+	MSG_TYPE_REGISTRATION_REQ = 65,
+	MSG_TYPE_CMD_CHANGE_PERIOD = 66,
 	MSG_TYPE_NODE_START = 128,
 };
 
@@ -56,7 +67,7 @@ struct hum_temp_sample {
 	float    temp;
 };
 
-
+/* Node config */
 struct sensor_item {
 	uint16_t sensor_id;
 	uint32_t period_ms;
@@ -73,6 +84,20 @@ struct node_config {
 	const char          *node_name;
 	struct sensor_model *models;
 	uint8_t              num_models;
+};
+
+
+/* Message sending */
+struct cmd_change_period {
+	uint16_t sensor_id;
+	uint16_t period_ms;
+};
+
+struct msg_recv {
+	struct msg_hdr hdr;
+	union {
+		struct cmd_change_period cmd_change_period;
+	} body;
 };
 
 #endif /* MSG_TYPES_H_ */

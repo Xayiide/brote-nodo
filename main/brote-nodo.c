@@ -7,11 +7,13 @@
 #include <projdefs.h> /* pdMS_TO_TICKS */
 
 #include <esp_log.h> /* ESP_LOG */
+#include <event.h>
 #include <sdkconfig.h>
 
 #include "network_mgr.h"
 #include "sensor_mgr.h"
 #include "system_mgr.h"
+#include "event.h"
 
 #if !defined(CONFIG_NODE_IP)
 #error "IP no está definido"
@@ -61,13 +63,16 @@ void i2c_master_setup(void)
 
 void app_main(void)
 {
-	ESP_LOGI(TAG, "IP:DATA - %s:%d", CONFIG_NODE_DST_IP,
-	                                 CONFIG_NODE_DATA_PORT);
-	ESP_LOGI(TAG, "IP:LOG  - %s:%d", CONFIG_NODE_DST_IP,
-	                                 CONFIG_NODE_LOG_PORT);
+	ESP_LOGI(TAG, "DST_IP:DATA - %s:%d", CONFIG_NODE_DST_IP,
+	                                     CONFIG_NODE_DATA_PORT);
+	ESP_LOGI(TAG, "DST_IP:LOG  - %s:%d", CONFIG_NODE_DST_IP,
+	                                     CONFIG_NODE_LOG_PORT);
+	ESP_LOGI(TAG, "IP:LISTEN - %s:%d", CONFIG_NODE_IP,
+	                                   CONFIG_NODE_LISTEN_PORT);
 
 	i2c_master_setup();
 
+	event_init();
 	netmgr_init();
 	sysmgr_init();
 	snsmgr_init();

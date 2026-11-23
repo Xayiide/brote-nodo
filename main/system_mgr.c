@@ -2,10 +2,11 @@
 #include <stddef.h> /* NULL */
 
 #include <FreeRTOS.h> /* Es necesario ponerlo primero */
-#include <task.h> /* xTasCreate, vTaskDelay */
+#include <task.h> /* xTaskCreate, vTaskDelay */
 #include <esp_log.h> /* ESP_LOG */
 #include <esp_err.h> /* esp_err */
 #include <projdefs.h> /* pdMS_TO_TICKS */
+#include <esp_event_base.h> /* esp_event_base_t */
 
 #include "system_mgr.h"
 #include "sensor_mgr.h"
@@ -14,6 +15,7 @@
 #include "net.h"
 #include "wifi.h"
 #include "led.h"
+#include "event.h"
 
 #define TAG "SYSMGR"
 
@@ -21,21 +23,22 @@
 
 static void sysmgr_task(void *p);
 static esp_err_t build_and_send_node_config(void);
+static void evt_handler(void *arg, esp_event_base_t base, int32_t id, void *data);
 
 void sysmgr_init(void)
 {
 	wifi_init_sta();
 	led_init();
-
-	msg_send_node_started();
-
+	event_suscribe(NET_EVT_CFG_REQ, evt_handler, NULL);
 
 	xTaskCreate(&sysmgr_task, "sysmgr_task", 4096, NULL, 1, NULL);
 }
 
+/* Funciones estáticas */
 
 void sysmgr_task(void *p)
 {
+	msg_send_node_started();
 	build_and_send_node_config();
 
 	for (;;) {
@@ -98,4 +101,14 @@ esp_err_t build_and_send_node_config(void)
 
 exit:
 	return error;
+}
+
+
+static void evt_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+	switch (id) {
+	case NET_EVT_CFG_REQ:
+		build_and_send_node_config();
+		break;
+	}
 }
