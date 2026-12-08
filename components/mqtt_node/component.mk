@@ -1,0 +1,5 @@
+COMPONENT_ADD_INCLUDEDIRS := include
+COMPONENT_SRCDIRS := .
+
+CFLAGS += -DMQTT_USER=\"$(strip $(MQTT_USER))\"
+CFLAGS += -DMQTT_PASS=\"$(strip $(MQTT_PASS))\"

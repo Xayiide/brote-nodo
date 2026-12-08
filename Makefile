@@ -9,12 +9,14 @@ PROJECT_NAME := brote-nodo
 
 ifeq ($(filter clean menuconfig size,$(MAKECMDGOALS)),)
 
-    $(foreach var,WIFI_SSID WIFI_PASS,\
+    $(foreach var,WIFI_SSID WIFI_PASS MQTT_USER MQTT_PASS,\
       $(if $(strip $($(var))),,$(error $(var) está vacío o no definido)))
 
 endif
 
 export WIFI_SSID
 export WIFI_PASS
+export MQTT_USER
+export MQTT_PASS
 
 include $(IDF_PATH)/make/project.mk

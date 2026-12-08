@@ -8,37 +8,40 @@ config NODE_NAME
     string "Nombre del nodo"
     default "Terraza"
 
-
 config NODE_IP
     string "IP del nodo"
-    default "172.20.10.200"
-    #default "192.168.1.100"
+    default "192.168.1.200"
 
 config NODE_GW
     string "Gateway de la red"
-    default "172.20.10.1"
-    #default "192.168.1.1"
+    default "192.168.1.1"
 
 config NODE_SUBMASK
     string "Mascara de subred"
     default "255.255.255.0"
 
-config NODE_DST_IP
-    string "IP destino"
-    default "172.20.10.4"
-    #default "192.168.1.148"
-    #default "192.168.1.134"
+config NODE_BROTE_IP
+    string "IP de Brote"
+    default "192.168.1.135"
+
+config NODE_MQTT_IP
+    string "IP destino MQTT"
+    default "192.168.1.138"
 
 config NODE_DATA_PORT
-    int "Puerto destino de datos"
+    int "Puerto destino de datos a Brote"
     default 12345
 
 config NODE_LOG_PORT
-    int "Puerto destino de logs"
+    int "Puerto destino de logs a Brote"
     default 54321
 
 config NODE_LISTEN_PORT
-    int "Puerto de escucha"
+    int "Puerto de escucha de conexión con Brote"
     default 35353
+
+config NODE_MQTT_PORT
+    int "Puerto destino de MQTT"
+    default 1883
 
 endmenu

@@ -27,8 +27,12 @@
 #error "SUBMASK no está definido"
 #endif
 
-#if !defined(CONFIG_NODE_DST_IP)
+#if !defined(CONFIG_NODE_BROTE_IP)
 #error "DST_IP no está definido"
+#endif
+
+#if !defined(CONFIG_NODE_MQTT_IP)
+#error "MQTT_IP no está definido"
 #endif
 
 #if !defined(CONFIG_NODE_DATA_PORT) || CONFIG_NODE_DATA_PORT == 0
@@ -42,6 +46,11 @@
 #if !defined(CONFIG_NODE_LISTEN_PORT) || CONFIG_NODE_LISTEN_PORT == 0
 #error "LISTEN_PORT no definido o inválido"
 #endif
+
+#if !defined(CONFIG_NODE_MQTT_PORT) || CONFIG_NODE_MQTT_PORT == 0
+#error "MQTT_PORT no definido o inválido"
+#endif
+
 
 #define TAG "BROTE-NODO"
 
@@ -63,9 +72,9 @@ void i2c_master_setup(void)
 
 void app_main(void)
 {
-	ESP_LOGI(TAG, "DST_IP:DATA - %s:%d", CONFIG_NODE_DST_IP,
+	ESP_LOGI(TAG, "DST_IP:DATA - %s:%d", CONFIG_NODE_BROTE_IP,
 	                                     CONFIG_NODE_DATA_PORT);
-	ESP_LOGI(TAG, "DST_IP:LOG  - %s:%d", CONFIG_NODE_DST_IP,
+	ESP_LOGI(TAG, "DST_IP:LOG  - %s:%d", CONFIG_NODE_BROTE_IP,
 	                                     CONFIG_NODE_LOG_PORT);
 	ESP_LOGI(TAG, "IP:LISTEN - %s:%d", CONFIG_NODE_IP,
 	                                   CONFIG_NODE_LISTEN_PORT);

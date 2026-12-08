@@ -13,7 +13,6 @@
 #include "node_cfg.h"
 #include "msg_api.h"
 #include "net.h"
-#include "wifi.h"
 #include "led.h"
 #include "event.h"
 
@@ -27,7 +26,6 @@ static void evt_handler(void *arg, esp_event_base_t base, int32_t id, void *data
 
 void sysmgr_init(void)
 {
-	wifi_init_sta();
 	led_init();
 	event_suscribe(NET_EVT_CFG_REQ, evt_handler, NULL);
 

@@ -139,7 +139,12 @@ inline bool init_params_are_valid(struct net_params *params)
 		goto exit;
 	}
 
-	if (params->dst_ip[0] == '\0') {
+	if (params->brote_ip[0] == '\0') {
+		ret = false;
+		goto exit;
+	}
+
+	if (params->mqtt_ip[0] == '\0') {
 		ret = false;
 		goto exit;
 	}
@@ -169,12 +174,18 @@ void init_cfg(struct net_cfg *cfg, struct net_params *params)
 {
 	strncpy(cfg->params.ip, params->ip, INET_ADDRSTRLEN);
 	cfg->params.ip[INET_ADDRSTRLEN - 1] = '\0';
+
 	strncpy(cfg->params.gw, params->gw, INET_ADDRSTRLEN);
 	cfg->params.gw[INET_ADDRSTRLEN - 1] = '\0';
+
 	strncpy(cfg->params.submask, params->submask, INET_ADDRSTRLEN);
 	cfg->params.submask[INET_ADDRSTRLEN - 1] = '\0';
-	strncpy(cfg->params.dst_ip, params->dst_ip, INET_ADDRSTRLEN);
-	cfg->params.dst_ip[INET_ADDRSTRLEN - 1] = '\0';
+
+	strncpy(cfg->params.brote_ip, params->brote_ip, INET_ADDRSTRLEN);
+	cfg->params.brote_ip[INET_ADDRSTRLEN - 1] = '\0';
+
+	strncpy(cfg->params.mqtt_ip, params->mqtt_ip, INET_ADDRSTRLEN);
+	cfg->params.mqtt_ip[INET_ADDRSTRLEN - 1] = '\0';
 
 	cfg->params.data_port   = params->data_port;
 	cfg->params.log_port    = params->log_port;
@@ -185,7 +196,7 @@ static void init_data_dest(struct net_host *data, struct net_params *params)
 {
 	data->addr.sin_family      = AF_INET;
 	data->addr.sin_port        = htons(params->data_port);
-	data->addr.sin_addr.s_addr = inet_addr(params->dst_ip);
+	data->addr.sin_addr.s_addr = inet_addr(params->brote_ip);
 	data->socket               = socket(AF_INET, SOCK_DGRAM, 0);
 	if (data->socket < 0) {
 		/* TODO: manejar error */
@@ -197,7 +208,7 @@ static void init_log_dest(struct net_host *log, struct net_params *params)
 {
 	log->addr.sin_family      = AF_INET;
 	log->addr.sin_port        = htons(params->log_port);
-	log->addr.sin_addr.s_addr = inet_addr(params->dst_ip);
+	log->addr.sin_addr.s_addr = inet_addr(params->brote_ip);
 	log->socket               = socket(AF_INET, SOCK_DGRAM, 0);
 	if (log->socket < 0) {
 		/* TODO: manejar error */
