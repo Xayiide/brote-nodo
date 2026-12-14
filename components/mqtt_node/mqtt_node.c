@@ -1,5 +1,7 @@
+#include <stdio.h> /* SÓLO PRUEBAS */
 #include <stdint.h> /* uint */
 #include <stdio.h> /* snprintf */
+#include <stddef.h> /* NULL */
 #include <assert.h> /* static_assert */
 
 #include <esp_log.h>
@@ -22,11 +24,20 @@ _Static_assert(sizeof(MQTT_PASS) > 1, "MQTT_PASS está vacío");
 #define TAG "MQTT"
 #define MQTT_URI_SIZE 128
 
+static void mqtt_event_handler(void *handler_args,
+                               esp_event_base_t base,
+                               int32_t event_id,
+                               void *event_data);
+static esp_err_t  mqtt_event_handler_cb(esp_mqtt_event_handle_t event);
+
+
+
 esp_err_t mqtt_init(char *ip, uint16_t port)
 {
 	esp_err_t ret = ESP_OK;
 	char uri[MQTT_URI_SIZE];
 	esp_mqtt_client_config_t mqtt_cfg = {0};
+	esp_mqtt_client_handle_t client;
 
 	snprintf(uri, MQTT_URI_SIZE, "mqtt://%s:%u", ip, port);
 	mqtt_cfg.uri = uri;
@@ -36,5 +47,80 @@ esp_err_t mqtt_init(char *ip, uint16_t port)
 	ESP_LOGI(TAG, "MQTT_USER: %s | MQTT_PASS: %s", MQTT_USER, MQTT_PASS);
 	ESP_LOGI(TAG, "MQTT_URI: %s", uri);
 
+	client = esp_mqtt_client_init(&mqtt_cfg);
+	if (client == NULL) {
+		ret = ESP_FAIL;
+		goto exit;
+	}
+
+	ret = esp_mqtt_client_register_event(client,
+	                                     ESP_EVENT_ANY_ID,
+	                                     mqtt_event_handler,
+	                                     client);
+	if (ret != ESP_OK)
+		goto exit;
+
+	ret = esp_mqtt_client_start(client);
+
+exit:
 	return ret;
 }
+
+static void mqtt_event_handler(void *handler_args,
+                               esp_event_base_t base,
+                               int32_t event_id,
+                               void *event_data)
+{
+	mqtt_event_handler_cb(event_data);
+}
+
+static esp_err_t  mqtt_event_handler_cb(esp_mqtt_event_handle_t event)
+{
+	esp_err_t ret = ESP_OK;
+	esp_mqtt_client_handle_t client = event->client;
+	int msg_id;
+
+	switch (event->event_id) {
+	case MQTT_EVENT_CONNECTED:
+		msg_id = esp_mqtt_client_publish(client, "/topic/qos1", "data_3",
+		                                 0, 1, 0);
+		ESP_LOGI(TAG, "connected: sent publish succesful, msg_id=%d", msg_id);
+
+		msg_id = esp_mqtt_client_subscribe(client, "/topic/qos0", 0);
+		ESP_LOGI(TAG, "connected: sent subscribe succesful, msg_id=%d", msg_id);
+
+		msg_id = esp_mqtt_client_subscribe(client, "/topic/qos1", 1);
+		ESP_LOGI(TAG, "connected: sent subscribe succesful, msg_id=%d", msg_id);
+
+		msg_id = esp_mqtt_client_unsubscribe(client, "/topic/qos1");
+		ESP_LOGI(TAG, "connected: sent unsuscribe succesful, msg_id=%d", msg_id);
+
+		break;
+	case MQTT_EVENT_DISCONNECTED:
+		ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
+		break;
+	case MQTT_EVENT_SUBSCRIBED:
+		ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+		msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
+		ESP_LOGI(TAG, "subscribed: sent publish succesful, msg_id=%d", msg_id);
+		break;
+	case MQTT_EVENT_UNSUBSCRIBED:
+		ESP_LOGI(TAG, "MQTT_EVENT_UNSUSCRIBED, msg_id=%d", event->msg_id);
+		break;
+	case MQTT_EVENT_PUBLISHED:
+		ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED, msg_id=%d", event->msg_id);
+		break;
+	case MQTT_EVENT_DATA:
+		ESP_LOGI(TAG, "MQTT_EVENT_DATA");
+		printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
+		printf("DATA=%.*s\r\n", event->data_len, event->data);
+		break;
+	case MQTT_EVENT_BEFORE_CONNECT:
+		break;
+	default:
+		break;
+	}
+
+	return ret;
+}
+
