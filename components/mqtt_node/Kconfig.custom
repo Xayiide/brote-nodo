@@ -1,0 +1,11 @@
+menu "Node MQTT"
+
+config NODE_MQTT_IP
+    string "IP destino MQTT"
+    default "192.168.1.138"
+
+config NODE_MQTT_PORT
+    int "Puerto destino de MQTT"
+    default 1883
+
+endmenu

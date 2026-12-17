@@ -21,39 +21,23 @@
 #define TAG "NETMGR"
 
 static void netmgr_task(void *p);
+static void fill_net_params(struct net_params *params);
+static void fill_mqtt_cfg(struct mqtt_node_cfg *cfg);
 
 void netmgr_init(void)
 {
 	struct net_params params;
 
-	strncpy(params.ip, CONFIG_NODE_IP, INET_ADDRSTRLEN);
-	params.ip[INET_ADDRSTRLEN - 1] = '\0';
-
-	strncpy(params.gw, CONFIG_NODE_GW, INET_ADDRSTRLEN);
-	params.gw[INET_ADDRSTRLEN - 1] = '\0';
-
-	strncpy(params.submask, CONFIG_NODE_SUBMASK, INET_ADDRSTRLEN);
-	params.submask[INET_ADDRSTRLEN - 1] = '\0';
-
-	strncpy(params.brote_ip, CONFIG_NODE_BROTE_IP, INET_ADDRSTRLEN);
-	params.brote_ip[INET_ADDRSTRLEN - 1] = '\0';
-
-	strncpy(params.mqtt_ip, CONFIG_NODE_MQTT_IP, INET_ADDRSTRLEN);
-	params.mqtt_ip[INET_ADDRSTRLEN - 1] = '\0';
-
-	params.data_port   = (uint16_t) CONFIG_NODE_DATA_PORT;
-	params.log_port    = (uint16_t) CONFIG_NODE_LOG_PORT;
-	params.listen_port = (uint16_t) CONFIG_NODE_LISTEN_PORT;
-	params.mqtt_port   = (uint16_t) CONFIG_NODE_MQTT_PORT;
+	fill_net_params(&params);
 
 	net_init(&params);
 	wifi_init_sta();
-	mqtt_init(params.mqtt_ip, params.mqtt_port);
+	// mqtt_init();
 
 	xTaskCreate(&netmgr_task, "netmgr_task", 4096, NULL, 1, NULL);
 }
 
-void netmgr_task(void *p)
+static void netmgr_task(void *p)
 {
 	uint8_t buf[MSG_MAX_FRAME_LEN];
 	int n;
@@ -75,4 +59,28 @@ void netmgr_task(void *p)
 			break;
 		}
 	}
+}
+
+static void fill_net_params(struct net_params *params)
+{
+	strncpy(params->ip, CONFIG_NODE_IP, INET_ADDRSTRLEN);
+	params->ip[INET_ADDRSTRLEN - 1] = '\0';
+
+	strncpy(params->gw, CONFIG_NODE_GW, INET_ADDRSTRLEN);
+	params->gw[INET_ADDRSTRLEN - 1] = '\0';
+
+	strncpy(params->submask, CONFIG_NODE_SUBMASK, INET_ADDRSTRLEN);
+	params->submask[INET_ADDRSTRLEN - 1] = '\0';
+
+	strncpy(params->brote_ip, CONFIG_NODE_BROTE_IP, INET_ADDRSTRLEN);
+	params->brote_ip[INET_ADDRSTRLEN - 1] = '\0';
+
+	params->data_port   = (uint16_t) CONFIG_NODE_DATA_PORT;
+	params->log_port    = (uint16_t) CONFIG_NODE_LOG_PORT;
+	params->listen_port = (uint16_t) CONFIG_NODE_LISTEN_PORT;
+}
+
+static void fill_mqtt_cfg(struct mqtt_node_cfg *cfg)
+{
+
 }

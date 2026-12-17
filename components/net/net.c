@@ -144,11 +144,6 @@ inline bool init_params_are_valid(struct net_params *params)
 		goto exit;
 	}
 
-	if (params->mqtt_ip[0] == '\0') {
-		ret = false;
-		goto exit;
-	}
-
 	if (params->gw[0] == '\0') {
 		ret = false;
 		goto exit;
@@ -183,9 +178,6 @@ void init_cfg(struct net_cfg *cfg, struct net_params *params)
 
 	strncpy(cfg->params.brote_ip, params->brote_ip, INET_ADDRSTRLEN);
 	cfg->params.brote_ip[INET_ADDRSTRLEN - 1] = '\0';
-
-	strncpy(cfg->params.mqtt_ip, params->mqtt_ip, INET_ADDRSTRLEN);
-	cfg->params.mqtt_ip[INET_ADDRSTRLEN - 1] = '\0';
 
 	cfg->params.data_port   = params->data_port;
 	cfg->params.log_port    = params->log_port;

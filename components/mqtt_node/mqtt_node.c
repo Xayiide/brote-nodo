@@ -22,27 +22,45 @@ _Static_assert(sizeof(MQTT_USER) > 1, "MQTT_USER está vacío");
 _Static_assert(sizeof(MQTT_PASS) > 1, "MQTT_PASS está vacío");
 
 #define TAG "MQTT"
-#define MQTT_URI_SIZE 128
+#define URI_SIZE 128
 
-static void mqtt_event_handler(void *handler_args,
-                               esp_event_base_t base,
-                               int32_t event_id,
-                               void *event_data);
-static esp_err_t  mqtt_event_handler_cb(esp_mqtt_event_handle_t event);
+#define MSG_ONLINE "online"
+#define MSG_OFFLINE "offline"
+#define MQTT_STRLEN(s) (sizeof(s) - 1U) /* -1 para quitar el \0 del final */
+
+static char t_status[TOPIC_SIZE];
+static char t_config[TOPIC_SIZE];
+
+static char t_set[TOPIC_SIZE];
+static char t_cmd[TOPIC_SIZE];
+static char t_fn_set[TOPIC_SIZE];
 
 
+static void build_topics(const char *root, const char *fam, const char *id);
+static void event_handler(void *handler_args,
+                          esp_event_base_t base,
+                          int32_t event_id,
+                          void *event_data);
+static esp_err_t event_handler_cb(esp_mqtt_event_handle_t event);
+static esp_err_t on_connected(esp_mqtt_client_handle_t client);
 
-esp_err_t mqtt_init(char *ip, uint16_t port)
+
+esp_err_t mqtt_init(struct mqtt_node_cfg *cfg)
 {
 	esp_err_t ret = ESP_OK;
-	char uri[MQTT_URI_SIZE];
+	char uri[URI_SIZE];
 	esp_mqtt_client_config_t mqtt_cfg = {0};
 	esp_mqtt_client_handle_t client;
 
-	snprintf(uri, MQTT_URI_SIZE, "mqtt://%s:%u", ip, port);
+	snprintf(uri, URI_SIZE, "mqtt://%s:%u", cfg->ip, cfg->port);
 	mqtt_cfg.uri = uri;
 	mqtt_cfg.username = MQTT_USER;
 	mqtt_cfg.password = MQTT_PASS;
+	mqtt_cfg.lwt_topic = t_status;
+	mqtt_cfg.lwt_msg = MSG_OFFLINE;
+	mqtt_cfg.lwt_msg_len = (int) MQTT_STRLEN(MSG_OFFLINE);
+	mqtt_cfg.lwt_qos = 1;
+	mqtt_cfg.lwt_retain = 1;
 
 	ESP_LOGI(TAG, "MQTT_USER: %s | MQTT_PASS: %s", MQTT_USER, MQTT_PASS);
 	ESP_LOGI(TAG, "MQTT_URI: %s", uri);
@@ -55,7 +73,7 @@ esp_err_t mqtt_init(char *ip, uint16_t port)
 
 	ret = esp_mqtt_client_register_event(client,
 	                                     ESP_EVENT_ANY_ID,
-	                                     mqtt_event_handler,
+	                                     event_handler,
 	                                     client);
 	if (ret != ESP_OK)
 		goto exit;
@@ -66,15 +84,26 @@ exit:
 	return ret;
 }
 
-static void mqtt_event_handler(void *handler_args,
+/* Funciones estáticas */
+
+static void build_topics(const char *root, const char *fam, const char *id)
+{
+	snprintf(t_status, TOPIC_SIZE, "%s/%s/%s/status", root, fam, id);
+	snprintf(t_config, TOPIC_SIZE, "%s/%s/%s/config", root, fam, id);
+	snprintf(t_set,    TOPIC_SIZE, "%s/%s/%s/set",    root, fam, id);
+	snprintf(t_cmd,    TOPIC_SIZE, "%s/%s/%s/cmd",    root, fam, id);
+	snprintf(t_fn_set, TOPIC_SIZE, "%s/%s/%s/+/set",  root, fam, id);
+}
+
+static void event_handler(void *handler_args,
                                esp_event_base_t base,
                                int32_t event_id,
                                void *event_data)
 {
-	mqtt_event_handler_cb(event_data);
+	event_handler_cb(event_data);
 }
 
-static esp_err_t  mqtt_event_handler_cb(esp_mqtt_event_handle_t event)
+static esp_err_t  event_handler_cb(esp_mqtt_event_handle_t event)
 {
 	esp_err_t ret = ESP_OK;
 	esp_mqtt_client_handle_t client = event->client;
@@ -124,3 +153,22 @@ static esp_err_t  mqtt_event_handler_cb(esp_mqtt_event_handle_t event)
 	return ret;
 }
 
+esp_err_t on_connected(esp_mqtt_client_handle_t client)
+{
+	esp_err_t ret = ESP_OK;
+
+	/* Suscribir primero */
+	if (esp_mqtt_client_subscribe(client, t_cmd, 1) < 0 ||
+		esp_mqtt_client_subscribe(client, t_set, 1) < 0 ||
+		esp_mqtt_client_subscribe(client, t_fn_set, 1) < 0) {
+			ret = ESP_FAIL;
+	}
+
+	/* Anunciar después, limpiando el LWT retenido de "offline" */
+	if (esp_mqtt_client_publish(client, t_status, "online", 0, 1, 1) < 0 ||
+		esp_mqtt_client_publish(client, t_config, "{...}", 0, 1, 1) < 0) {
+			ret = ESP_FAIL;
+	}
+
+	return ret;
+}

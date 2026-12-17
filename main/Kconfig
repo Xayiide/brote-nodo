@@ -20,13 +20,10 @@ config NODE_SUBMASK
     string "Mascara de subred"
     default "255.255.255.0"
 
+
 config NODE_BROTE_IP
     string "IP de Brote"
     default "192.168.1.135"
-
-config NODE_MQTT_IP
-    string "IP destino MQTT"
-    default "192.168.1.138"
 
 config NODE_DATA_PORT
     int "Puerto destino de datos a Brote"
@@ -40,8 +37,9 @@ config NODE_LISTEN_PORT
     int "Puerto de escucha de conexión con Brote"
     default 35353
 
-config NODE_MQTT_PORT
-    int "Puerto destino de MQTT"
-    default 1883
+
+source "$PROJECT_PATH/components/am2315c/Kconfig.custom"
+source "$PROJECT_PATH/components/veml7700/Kconfig.custom"
+source "$PROJECT_PATH/components/mqtt_node/Kconfig.custom"
 
 endmenu
