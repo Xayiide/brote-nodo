@@ -14,3 +14,9 @@ credentials.mk
 
 # Ficheros de compilación
 build/
+
+# Fichero de configuración
+node_config.toml
+
+# Fichero de tareas
+TODO.md

@@ -14,6 +14,8 @@ Para utilizar Eclipse, se tendrá que seguir también sus [instrucciones](https:
 En el directorio raíz tiene que haber un fichero `credentials.mk` donde se definan los siguientes símbolos:
 - `WIFI_SSID`: SSID de la WIFI a la que se conectará el nodo.
 - `WIFI_PASS`: Contraseña de dicha WIFI.
+- `MQTT_USER`: Usuario de MQTT
+- `MQTT_PASS`: Contraseña de MQTT
 
 # Menuconfig
 
@@ -24,3 +26,16 @@ En el menú de configuración hay tres componentes a configurar:
 
 
 Para acceder al menú: `make menuconfig`
+
+
+# Generar la configuración
+
+!!! En proceso
+
+En un fichero de configuración `.toml`, se guardará la configuración como en
+el fichero `example_config.toml`. Luego, se ejecutará el script que genera la
+configuración:
+```python
+# Desde el directorio raíz del proyecto:
+python3 scripts/gen_nodeconfig.py CONFIG.toml SALIDA.h
+```

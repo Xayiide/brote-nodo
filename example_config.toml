@@ -1,0 +1,27 @@
+[node]
+id = 0
+name = "Node name"
+
+[mqtt]
+host = "1.2.3.4"
+port = 1883
+
+[brote]
+ip = "4.3.2.1"
+data_port = 1111
+log_port = 2222
+listen_port = 3333
+
+[[sensor]]
+type = "veml7700"
+id = 1
+addr = 0x10
+period_ms = 1000
+
+[[sensor]]
+type = "am2315c"
+id = 2
+addr = 0x38
+period_ms = 1000
+
+
