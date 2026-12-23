@@ -24,5 +24,4 @@ struct mqtt_node_cfg {
 
 esp_err_t mqtt_init_cfg(struct mqtt_node_cfg *cfg);
 
-
 #endif /* MQTT_NODE_H_ */

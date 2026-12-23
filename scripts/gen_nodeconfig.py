@@ -72,11 +72,16 @@ def validate(cfg: dict[str, Any]) -> None:
     mqtt = cfg[MQTT_SECTION]
     brote = cfg[BROTE_SECTION]
 
-    check_int(NODE_SECTION, node, "id", ID_RANGE)
+    check_str(NODE_SECTION, node, "id")
     check_str(NODE_SECTION, node, "name")
+    check_ip(NODE_SECTION, node, "ip")
+    check_ip(NODE_SECTION, node, "submask")
+    check_ip(NODE_SECTION, node, "gw")
 
-    check_ip(MQTT_SECTION, mqtt, "host")
+    check_ip(MQTT_SECTION, mqtt, "ip")
     check_int(MQTT_SECTION, mqtt, "port", PORT_RANGE)
+    check_str(MQTT_SECTION, mqtt, "root")
+    check_str(MQTT_SECTION, mqtt, "family")
 
     check_ip(BROTE_SECTION, brote, "ip")
     for key in ("data_port", "log_port", "listen_port"):
@@ -96,11 +101,16 @@ def render(cfg: dict[str, Any], source: Path) -> str:
         "",
         "#include <stdint.h>",
         "",
-        f"#define NODE_ID   {node['id']}",
+        f"#define NODE_ID   {c_str(node['id'])}",
         f"#define NODE_NAME {c_str(node['name'])}",
+        f"#define NODE_IP {c_str(node['ip'])}",
+        f"#define NODE_SUBMASK {c_str(node['submask'])}",
+        f"#define NODE_GW {c_str(node['gw'])}",
         "",
-        f"#define MQTT_HOST {c_str(mqtt['host'])}",
+        f"#define MQTT_IP {c_str(mqtt['ip'])}",
         f"#define MQTT_PORT {mqtt['port']}",
+        f"#define MQTT_ROOT {c_str(mqtt['root'])}",
+        f"#define MQTT_FAMILY {c_str(mqtt['family'])}",
         "",
         f"#define BROTE_IP          {c_str(brote['ip'])}",
         f"#define BROTE_DATA_PORT   {brote['data_port']}",
@@ -128,7 +138,7 @@ def render(cfg: dict[str, Any], source: Path) -> str:
                     f".period_ms = {s['period_ms']} }},"
                     for s in sensors]
             out.append("};")
-    out += ["", f"#define SENSOR_COUT {len(cfg['sensor'])}", "",
+    out += ["", f"#define SENSOR_COUNT {len(cfg['sensor'])}", "",
             "#endif /* NODE_CFG_H_ */", ""]
     return "\n".join(out)
 
@@ -144,13 +154,19 @@ def main() -> None:
     if len(sys.argv) != 3:
         sys.exit(f"usage: {sys.argv[0]} CONFIG.toml OUTPUT.h")
 
+    #print(f" ### Generating node config ({sys.argv[2]}) from {sys.argv[1]} ###")
+
     source, target = Path(sys.argv[1]), Path(sys.argv[2])
     cfg = load(source)
     validate(cfg)
 
     text = render(cfg, source.name)
-
-    print(text)
+    
+    # No toques el fichero si no ha cambiado nada
+    if target.exists() and target.read_text(encoding="utf-8") == text:
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
 
 if __name__ == '__main__':
     main()

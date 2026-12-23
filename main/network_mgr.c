@@ -12,6 +12,7 @@
 
 #include "network_mgr.h"
 #include "net.h"
+#include "node_cfg.h"
 #include "msg_deserializer.h"
 #include "msg_types.h"
 #include "event.h"
@@ -24,14 +25,19 @@ static void netmgr_task(void *p);
 static void fill_net_params(struct net_params *params);
 static void fill_mqtt_cfg(struct mqtt_node_cfg *cfg);
 
+static struct mqtt_fn fns[SENSOR_TYPES];
+
 void netmgr_init(void)
 {
-	struct net_params params;
+	struct net_params net;
+	struct mqtt_node_cfg mqtt;
 
-	fill_net_params(&params);
+	fill_net_params(&net);
+	net_init(&net);
 
-	net_init(&params);
 	wifi_init_sta();
+
+	fill_mqtt_cfg(&mqtt);
 	// mqtt_init();
 
 	xTaskCreate(&netmgr_task, "netmgr_task", 4096, NULL, 1, NULL);
@@ -82,5 +88,14 @@ static void fill_net_params(struct net_params *params)
 
 static void fill_mqtt_cfg(struct mqtt_node_cfg *cfg)
 {
+	cfg->root = MQTT_ROOT;
+	cfg->family = MQTT_FAMILY;
+	cfg->id = NODE_ID;
+	cfg->ip = MQTT_IP;
+	cfg->port = MQTT_PORT;
+	cfg->fns = fns;
+	cfg->num_fns = SENSOR_TYPES;
 
+	fns[0].name = AM2315C_TYPENAME;
+	fns[1].name = VEML7700_TYPENAME;
 }

@@ -7,6 +7,12 @@
 #include "msg_types.h"
 #include "byte_utils.h"
 
+static uint16_t node_id;
+
+void msg_builder_init(uint16_t nid)
+{
+	node_id = nid;
+}
 
 enum msg_st msg_build_light_sample(struct msg_frame *frame,
                                    struct light_sample *sample)
@@ -30,7 +36,7 @@ enum msg_st msg_build_light_sample(struct msg_frame *frame,
 
 	frame->hdr.msg_id = MSG_TYPE_LIGHT_SAMPLE;
 	frame->hdr.syn = 0; /* TODO */
-	frame->hdr.node_id = CONFIG_NODE_ID;
+	frame->hdr.node_id = node_id;
 	frame->hdr.body_len = off;
 	frame->hdr.version = 0;
 
@@ -55,7 +61,7 @@ enum msg_st msg_build_hum_temp_sample(struct msg_frame *frame,
 
 	frame->hdr.msg_id = MSG_TYPE_HUM_TEMP;
 	frame->hdr.syn = 0;
-	frame->hdr.node_id = CONFIG_NODE_ID;
+	frame->hdr.node_id = node_id;
 	frame->hdr.body_len = off;
 	frame->hdr.version = 0;
 
@@ -75,7 +81,7 @@ enum msg_st msg_build_node_started(struct msg_frame *frame)
 
 	frame->hdr.msg_id = MSG_TYPE_NODE_START;
 	frame->hdr.syn = 0;
-	frame->hdr.node_id = CONFIG_NODE_ID;
+	frame->hdr.node_id = node_id;
 	frame->hdr.body_len = off;
 	frame->hdr.version = 0;
 
@@ -131,7 +137,7 @@ enum msg_st msg_build_node_config(struct msg_frame *frame,
 
 	frame->hdr.msg_id   = MSG_TYPE_NODE_CONFIG;
 	frame->hdr.syn      = 0;
-	frame->hdr.node_id  = CONFIG_NODE_ID;
+	frame->hdr.node_id  = node_id;
 	frame->hdr.body_len = off;
 	frame->hdr.version  = 0;
 

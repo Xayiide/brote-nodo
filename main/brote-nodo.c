@@ -15,41 +15,42 @@
 #include "system_mgr.h"
 #include "event.h"
 
-#if !defined(CONFIG_NODE_IP)
+#if !defined(NODE_IP)
 #error "IP no está definido"
 #endif
 
-#if !defined(CONFIG_NODE_GW)
+#if !defined(NODE_GW)
 #error "GW no está definido"
 #endif
 
-#if !defined(CONFIG_NODE_SUBMASK)
+#if !defined(NODE_SUBMASK)
 #error "SUBMASK no está definido"
 #endif
 
-#if !defined(CONFIG_NODE_BROTE_IP)
-#error "DST_IP no está definido"
-#endif
-
-#if !defined(CONFIG_NODE_MQTT_IP)
+#if !defined(MQTT_IP)
 #error "MQTT_IP no está definido"
 #endif
 
-#if !defined(CONFIG_NODE_DATA_PORT) || CONFIG_NODE_DATA_PORT == 0
-#error "DATA_PORT no definido o inválido"
-#endif
-
-#if !defined(CONFIG_NODE_LOG_PORT) || CONFIG_NODE_LOG_PORT == 0
-#error "LOG_PORT no definido o inválido"
-#endif
-
-#if !defined(CONFIG_NODE_LISTEN_PORT) || CONFIG_NODE_LISTEN_PORT == 0
-#error "LISTEN_PORT no definido o inválido"
-#endif
-
-#if !defined(CONFIG_NODE_MQTT_PORT) || CONFIG_NODE_MQTT_PORT == 0
+#if !defined(MQTT_PORT) || MQTT_PORT == 0
 #error "MQTT_PORT no definido o inválido"
 #endif
+
+#if !defined(BROTE_IP)
+#error "DST_IP no está definido"
+#endif
+
+#if !defined(BROTE_DATA_PORT) || BROTE_DATA_PORT == 0
+#error "BROTE_DATA_PORT no definido o inválido"
+#endif
+
+#if !defined(BROTE_LOG_PORT) || BROTE_LOG_PORT == 0
+#error "BROTE_LOG_PORT no definido o inválido"
+#endif
+
+#if !defined(BROTE_LISTEN_PORT) || BROTE_LISTEN_PORT == 0
+#error "BROTE_LISTEN_PORT no definido o inválido"
+#endif
+
 
 
 #define TAG "BROTE-NODO"
@@ -72,12 +73,12 @@ void i2c_master_setup(void)
 
 void app_main(void)
 {
-	ESP_LOGI(TAG, "DST_IP:DATA - %s:%d", CONFIG_NODE_BROTE_IP,
-	                                     CONFIG_NODE_DATA_PORT);
-	ESP_LOGI(TAG, "DST_IP:LOG  - %s:%d", CONFIG_NODE_BROTE_IP,
-	                                     CONFIG_NODE_LOG_PORT);
-	ESP_LOGI(TAG, "IP:LISTEN - %s:%d", CONFIG_NODE_IP,
-	                                   CONFIG_NODE_LISTEN_PORT);
+	ESP_LOGI(TAG, "DST_IP:DATA - %s:%d", BROTE_IP,
+	                                     BROTE_DATA_PORT);
+	ESP_LOGI(TAG, "DST_IP:LOG  - %s:%d", BROTE_IP,
+	                                     BROTE_LOG_PORT);
+	ESP_LOGI(TAG, "IP:LISTEN - %s:%d", NODE_IP,
+	                                   BROTE_LISTEN_PORT);
 
 	i2c_master_setup();
 

@@ -1,9 +1,24 @@
+/* Generated from node_config.toml. Do not edit. */
 #ifndef NODE_CFG_H_
 #define NODE_CFG_H_
 
-#include <sdkconfig.h>
+#include <stdint.h>
 
-#define SENSOR_TYPES 2 /* Por ahora 2: VEML7700 y AM2315C */
+#define NODE_ID   "0"
+#define NODE_NAME "Terraza"
+#define NODE_IP "192.168.1.200"
+#define NODE_SUBMASK "255.255.255.0"
+#define NODE_GW "192.168.1.1"
+
+#define MQTT_IP "192.168.1.138"
+#define MQTT_PORT 1883
+#define MQTT_ROOT "casa"
+#define MQTT_FAMILY "brote"
+
+#define BROTE_IP          "192.168.1.135"
+#define BROTE_DATA_PORT   12345
+#define BROTE_LOG_PORT    54321
+#define BROTE_LISTEN_PORT 12345
 
 struct sensor_cfg {
 	uint16_t id;
@@ -11,53 +26,20 @@ struct sensor_cfg {
 	uint32_t period_ms;
 };
 
-#define VEML7700_TYPENAME "VEML7700"
-#define AM2315C_TYPENAME  "AM2315C"
+#define SENSOR_TYPES 2
 
-#if CONFIG_AM2315C_0_ENABLE || CONFIG_AM2315C_1_ENABLE
+#define AM2315C_TYPENAME "AM2315C"
+#define AM2315C_COUNT 1
 static const struct sensor_cfg am2315c_cfgs[] = {
-#if CONFIG_AM2315C_0_ENABLE
-	{
-		.id        = CONFIG_AM2315C_0_ID,
-		.addr      = CONFIG_AM2315C_0_ADDR,
-		.period_ms = CONFIG_AM2315C_0_PERIOD_MS
-	},
-#endif
-#if CONFIG_AM2315C_1_ENABLE
-	{
-		.id        = CONFIG_AM2315C_1_ID,
-		.addr      = CONFIG_AM2315C_1_ADDR,
-		.period_ms = CONFIG_AM2315C_1_PERIOD_MS
-	}
-#endif
+	{ .id = 20, .addr = 0x38, .period_ms = 4000 },
 };
-#endif
-#define AM2315C_COUNT (CONFIG_AM2315C_0_ENABLE + CONFIG_AM2315C_1_ENABLE)
 
-#if CONFIG_VEML7700_0_ENABLE || CONFIG_VEML7700_1_ENABLE
+#define VEML7700_TYPENAME "VEML7700"
+#define VEML7700_COUNT 1
 static const struct sensor_cfg veml7700_cfgs[] = {
-#if CONFIG_VEML7700_0_ENABLE
-	{
-		.id        = CONFIG_VEML7700_0_ID,
-		.addr      = CONFIG_VEML7700_0_ADDR,
-		.period_ms = CONFIG_VEML7700_0_PERIOD_MS
-	},
-#endif
-#if CONFIG_VEML7700_1_ENABLE
-	{
-		.id        = CONFIG_VEML7700_1_ID,
-		.addr      = CONFIG_VEML7700_1_ADDR,
-		.period_ms = CONFIG_VEML7700_1_PERIOD_MS
-	}
-#endif
+	{ .id = 10, .addr = 0x10, .period_ms = 4000 },
 };
-#define VEML7700_COUNT (CONFIG_VEML7700_0_ENABLE + CONFIG_VEML7700_1_ENABLE)
-#else
-#define VEML7700_COUNT 0
-#endif
 
-#define SENSOR_COUNT (VEML7700_COUNT + AM2315C_COUNT)
-
-
+#define SENSOR_COUNT 2
 
 #endif /* NODE_CFG_H_ */

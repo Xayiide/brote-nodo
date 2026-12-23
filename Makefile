@@ -14,6 +14,16 @@ ifeq ($(filter clean menuconfig size,$(MAKECMDGOALS)),)
 
 endif
 
+ifeq ($(filter clean menuconfig size,$(MAKECMDGOALS)),)
+
+    $(shell python3 scripts/gen_nodeconfig.py node_config.toml main/include/node_cfg.h)
+
+    ifneq ($(.SHELLSTATUS),0)
+        $(error Fallo al generar la cabecera)
+    endif
+
+endif
+
 export WIFI_SSID
 export WIFI_PASS
 export MQTT_USER

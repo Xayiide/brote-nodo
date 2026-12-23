@@ -36,7 +36,11 @@ static char t_cmd[TOPIC_SIZE];
 static char t_fn_set[TOPIC_SIZE];
 
 
-static void build_topics(const char *root, const char *fam, const char *id);
+static esp_err_t fn_topic(char *dst,
+                          const struct mqtt_node_cfg *cfg,
+                          const struct mqtt_fn *fn,
+                          const char *leaf);
+static esp_err_t build_topics(const struct mqtt_node_cfg *cfg);
 static void event_handler(void *handler_args,
                           esp_event_base_t base,
                           int32_t event_id,
@@ -65,6 +69,8 @@ esp_err_t mqtt_init(struct mqtt_node_cfg *cfg)
 	ESP_LOGI(TAG, "MQTT_USER: %s | MQTT_PASS: %s", MQTT_USER, MQTT_PASS);
 	ESP_LOGI(TAG, "MQTT_URI: %s", uri);
 
+	build_topics();
+
 	client = esp_mqtt_client_init(&mqtt_cfg);
 	if (client == NULL) {
 		ret = ESP_FAIL;
@@ -86,13 +92,39 @@ exit:
 
 /* Funciones estáticas */
 
-static void build_topics(const char *root, const char *fam, const char *id)
+static esp_err_t fn_topic(char *dst,
+                          const struct mqtt_node_cfg *cfg,
+                          const struct mqtt_fn *fn,
+                          const char *leaf)
 {
-	snprintf(t_status, TOPIC_SIZE, "%s/%s/%s/status", root, fam, id);
-	snprintf(t_config, TOPIC_SIZE, "%s/%s/%s/config", root, fam, id);
-	snprintf(t_set,    TOPIC_SIZE, "%s/%s/%s/set",    root, fam, id);
-	snprintf(t_cmd,    TOPIC_SIZE, "%s/%s/%s/cmd",    root, fam, id);
-	snprintf(t_fn_set, TOPIC_SIZE, "%s/%s/%s/+/set",  root, fam, id);
+	esp_err_t ret = ESP_OK;
+
+	int n = snprintf(dst, TOPIC_SIZE, "%s/%s/%s/%s/%s",
+                     cfg->root, cfg->family, cfg->id, fn->name, leaf);
+
+	if (n < 0 || n >= TOPIC_SIZE)
+		ret = ESP_ERR_INVALID_SIZE;
+
+	return ret;
+}
+
+static esp_err_t build_topics(const struct mqtt_node_cfg *cfg)
+{
+	esp_err_t ret = ESP_OK;
+	size_t i;
+	struct mqtt_fn *fn;
+
+	for (i = 0; i < cfg->num_fns && ret == ESP_OK; i++) {
+		fn = &cfg->fns[i];
+
+		ret = fn_topic(fn->t_state, cfg, fn, "state");
+		if (ret == ESP_OK)
+			ret = fn_topic(fn->t_config, cfg, fn, "config");
+		if (ret == ESP_OK)
+			ret = fn_topic(fn->t_set, cfg, fn, "set");
+	}
+
+	return ret;
 }
 
 static void event_handler(void *handler_args,

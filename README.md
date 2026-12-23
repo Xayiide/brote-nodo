@@ -39,3 +39,5 @@ configuración:
 # Desde el directorio raíz del proyecto:
 python3 scripts/gen_nodeconfig.py CONFIG.toml SALIDA.h
 ```
+
+Esto generará el fichero `SALIDA.h` 

@@ -89,8 +89,8 @@ esp_err_t build_and_send_node_config(void)
 	models[1].items = am23_sensors;
 	models[1].count = AM2315C_COUNT;
 
-	node_cfg.node_id    = CONFIG_NODE_ID;
-	node_cfg.node_name  = CONFIG_NODE_NAME;
+	node_cfg.node_id    = NODE_ID;
+	node_cfg.node_name  = NODE_NAME;
 	node_cfg.models     = models;
 	node_cfg.num_models = SENSOR_TYPES;
 

@@ -5,6 +5,7 @@
 
 #include "msg_types.h"
 
+void msg_builder_init(uint16_t nid);
 enum msg_st msg_build_light_sample(struct msg_frame *frame,
                                    struct light_sample *sample);
 enum msg_st msg_build_hum_temp_sample(struct msg_frame *frame,
