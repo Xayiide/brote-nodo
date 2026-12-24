@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-#define NODE_ID   "0"
+#define NODE_ID   0
 #define NODE_NAME "Terraza"
 #define NODE_IP "192.168.1.200"
 #define NODE_SUBMASK "255.255.255.0"

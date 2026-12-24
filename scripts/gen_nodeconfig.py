@@ -72,7 +72,7 @@ def validate(cfg: dict[str, Any]) -> None:
     mqtt = cfg[MQTT_SECTION]
     brote = cfg[BROTE_SECTION]
 
-    check_str(NODE_SECTION, node, "id")
+    check_int(NODE_SECTION, node, "id", ID_RANGE)
     check_str(NODE_SECTION, node, "name")
     check_ip(NODE_SECTION, node, "ip")
     check_ip(NODE_SECTION, node, "submask")
@@ -101,7 +101,7 @@ def render(cfg: dict[str, Any], source: Path) -> str:
         "",
         "#include <stdint.h>",
         "",
-        f"#define NODE_ID   {c_str(node['id'])}",
+        f"#define NODE_ID   {node['id']}",
         f"#define NODE_NAME {c_str(node['name'])}",
         f"#define NODE_IP {c_str(node['ip'])}",
         f"#define NODE_SUBMASK {c_str(node['submask'])}",

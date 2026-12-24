@@ -22,6 +22,6 @@ struct mqtt_node_cfg {
 	size_t num_fns;
 };
 
-esp_err_t mqtt_init_cfg(struct mqtt_node_cfg *cfg);
+esp_err_t mqtt_init(struct mqtt_node_cfg *cfg);
 
 #endif /* MQTT_NODE_H_ */

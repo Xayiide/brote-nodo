@@ -65,11 +65,12 @@ esp_err_t mqtt_init(struct mqtt_node_cfg *cfg)
 	mqtt_cfg.lwt_msg_len = (int) MQTT_STRLEN(MSG_OFFLINE);
 	mqtt_cfg.lwt_qos = 1;
 	mqtt_cfg.lwt_retain = 1;
+	// mqtt_cfg.client_id = ; TODO
 
 	ESP_LOGI(TAG, "MQTT_USER: %s | MQTT_PASS: %s", MQTT_USER, MQTT_PASS);
 	ESP_LOGI(TAG, "MQTT_URI: %s", uri);
 
-	build_topics();
+	build_topics(cfg);
 
 	client = esp_mqtt_client_init(&mqtt_cfg);
 	if (client == NULL) {
@@ -122,6 +123,11 @@ static esp_err_t build_topics(const struct mqtt_node_cfg *cfg)
 			ret = fn_topic(fn->t_config, cfg, fn, "config");
 		if (ret == ESP_OK)
 			ret = fn_topic(fn->t_set, cfg, fn, "set");
+
+		ESP_LOGD(TAG, "Built function: %s\n", fn->name);
+		ESP_LOGD(TAG, "\tstate:  %s\n", fn->t_state);
+		ESP_LOGD(TAG, "\tconfig: %s\n", fn->t_config);
+		ESP_LOGD(TAG, "\tset:    %s\n", fn->t_set);
 	}
 
 	return ret;
@@ -138,32 +144,16 @@ static void event_handler(void *handler_args,
 static esp_err_t  event_handler_cb(esp_mqtt_event_handle_t event)
 {
 	esp_err_t ret = ESP_OK;
-	esp_mqtt_client_handle_t client = event->client;
-	int msg_id;
 
 	switch (event->event_id) {
 	case MQTT_EVENT_CONNECTED:
-		msg_id = esp_mqtt_client_publish(client, "/topic/qos1", "data_3",
-		                                 0, 1, 0);
-		ESP_LOGI(TAG, "connected: sent publish succesful, msg_id=%d", msg_id);
-
-		msg_id = esp_mqtt_client_subscribe(client, "/topic/qos0", 0);
-		ESP_LOGI(TAG, "connected: sent subscribe succesful, msg_id=%d", msg_id);
-
-		msg_id = esp_mqtt_client_subscribe(client, "/topic/qos1", 1);
-		ESP_LOGI(TAG, "connected: sent subscribe succesful, msg_id=%d", msg_id);
-
-		msg_id = esp_mqtt_client_unsubscribe(client, "/topic/qos1");
-		ESP_LOGI(TAG, "connected: sent unsuscribe succesful, msg_id=%d", msg_id);
-
+		ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
 		break;
 	case MQTT_EVENT_DISCONNECTED:
 		ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
 		break;
 	case MQTT_EVENT_SUBSCRIBED:
 		ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-		msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-		ESP_LOGI(TAG, "subscribed: sent publish succesful, msg_id=%d", msg_id);
 		break;
 	case MQTT_EVENT_UNSUBSCRIBED:
 		ESP_LOGI(TAG, "MQTT_EVENT_UNSUSCRIBED, msg_id=%d", event->msg_id);

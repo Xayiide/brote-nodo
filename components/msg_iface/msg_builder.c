@@ -1,8 +1,6 @@
 #include <stddef.h> /* NULL */
 #include <string.h> /* strlen, memcpy */
 
-#include <sdkconfig.h>
-
 #include "msg_builder.h"
 #include "msg_types.h"
 #include "byte_utils.h"

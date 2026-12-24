@@ -19,6 +19,9 @@
 #include "wifi.h"
 #include "mqtt_node.h"
 
+#define STR_(x) #x
+#define STR(x) STR_(x)
+
 #define TAG "NETMGR"
 
 static void netmgr_task(void *p);
@@ -38,7 +41,7 @@ void netmgr_init(void)
 	wifi_init_sta();
 
 	fill_mqtt_cfg(&mqtt);
-	// mqtt_init();
+	mqtt_init(&mqtt);
 
 	xTaskCreate(&netmgr_task, "netmgr_task", 4096, NULL, 1, NULL);
 }
@@ -69,28 +72,29 @@ static void netmgr_task(void *p)
 
 static void fill_net_params(struct net_params *params)
 {
-	strncpy(params->ip, CONFIG_NODE_IP, INET_ADDRSTRLEN);
+	/* TODO: no hace falta hacer strncpy */
+	strncpy(params->ip, NODE_IP, INET_ADDRSTRLEN);
 	params->ip[INET_ADDRSTRLEN - 1] = '\0';
 
-	strncpy(params->gw, CONFIG_NODE_GW, INET_ADDRSTRLEN);
+	strncpy(params->gw, NODE_GW, INET_ADDRSTRLEN);
 	params->gw[INET_ADDRSTRLEN - 1] = '\0';
 
-	strncpy(params->submask, CONFIG_NODE_SUBMASK, INET_ADDRSTRLEN);
+	strncpy(params->submask, NODE_SUBMASK, INET_ADDRSTRLEN);
 	params->submask[INET_ADDRSTRLEN - 1] = '\0';
 
-	strncpy(params->brote_ip, CONFIG_NODE_BROTE_IP, INET_ADDRSTRLEN);
+	strncpy(params->brote_ip, BROTE_IP, INET_ADDRSTRLEN);
 	params->brote_ip[INET_ADDRSTRLEN - 1] = '\0';
 
-	params->data_port   = (uint16_t) CONFIG_NODE_DATA_PORT;
-	params->log_port    = (uint16_t) CONFIG_NODE_LOG_PORT;
-	params->listen_port = (uint16_t) CONFIG_NODE_LISTEN_PORT;
+	params->data_port   = (uint16_t) BROTE_DATA_PORT;
+	params->log_port    = (uint16_t) BROTE_LOG_PORT;
+	params->listen_port = (uint16_t) BROTE_LISTEN_PORT;
 }
 
 static void fill_mqtt_cfg(struct mqtt_node_cfg *cfg)
 {
 	cfg->root = MQTT_ROOT;
 	cfg->family = MQTT_FAMILY;
-	cfg->id = NODE_ID;
+	cfg->id = STR(NODE_ID);
 	cfg->ip = MQTT_IP;
 	cfg->port = MQTT_PORT;
 	cfg->fns = fns;
